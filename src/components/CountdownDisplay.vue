@@ -43,45 +43,39 @@ const totalValues = computed(() => {
   }
 })
 
-const formatNum = (n: number, decimals: number = 0) => {
-  return n.toLocaleString('zh-TW', { 
-    minimumFractionDigits: decimals, 
-    maximumFractionDigits: decimals 
-  })
-}
-
 function getDisplayValue(unit: string): { value: string; label: string } {
   if (!totalValues.value) return { value: '', label: '' }
   
+  const n = totalValues.value
   switch (unit) {
     case 'years':
       return { 
-        value: formatNum(totalValues.value.totalYears, 4), 
+        value: n.totalYears.toLocaleString('zh-TW', { minimumFractionDigits: 4, maximumFractionDigits: 4 }), 
         label: '年' 
       }
     case 'months':
       return { 
-        value: formatNum(totalValues.value.totalMonths, 2), 
+        value: n.totalMonths.toLocaleString('zh-TW', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), 
         label: '月' 
       }
     case 'days':
       return { 
-        value: formatNum(totalValues.value.totalDays), 
+        value: n.totalDays.toLocaleString('zh-TW'), 
         label: '天' 
       }
     case 'hours':
       return { 
-        value: formatNum(totalValues.value.totalHours), 
+        value: n.totalHours.toLocaleString('zh-TW'), 
         label: '時' 
       }
     case 'minutes':
       return { 
-        value: formatNum(totalValues.value.totalMinutes), 
+        value: n.totalMinutes.toLocaleString('zh-TW'), 
         label: '分' 
       }
     case 'seconds':
       return { 
-        value: formatNum(totalValues.value.totalSeconds), 
+        value: n.totalSeconds.toLocaleString('zh-TW'), 
         label: '秒' 
       }
     default:
@@ -123,7 +117,7 @@ function setLifeExpectancy(age: number) {
           {{ convertedUnits.has('years') ? getDisplayValue('years').value : formattedTime.years }}
         </span>
         <button 
-          :class="['label', { converted: convertedUnits.has('years') }]" 
+          :class="['label', { active: convertedUnits.has('years') }]" 
           @click="toggleUnit('years')"
         >
           {{ convertedUnits.has('years') ? getDisplayValue('years').value + '年' : '年' }}
@@ -135,7 +129,7 @@ function setLifeExpectancy(age: number) {
           {{ convertedUnits.has('months') ? getDisplayValue('months').value : formattedTime.months }}
         </span>
         <button 
-          :class="['label', { converted: convertedUnits.has('months') }]" 
+          :class="['label', { active: convertedUnits.has('months') }]" 
           @click="toggleUnit('months')"
         >
           {{ convertedUnits.has('months') ? getDisplayValue('months').value + '月' : '月' }}
@@ -147,7 +141,7 @@ function setLifeExpectancy(age: number) {
           {{ convertedUnits.has('days') ? getDisplayValue('days').value : formattedTime.days }}
         </span>
         <button 
-          :class="['label', { converted: convertedUnits.has('days') }]" 
+          :class="['label', { active: convertedUnits.has('days') }]" 
           @click="toggleUnit('days')"
         >
           {{ convertedUnits.has('days') ? getDisplayValue('days').value + '天' : '天' }}
@@ -161,7 +155,7 @@ function setLifeExpectancy(age: number) {
           {{ convertedUnits.has('hours') ? getDisplayValue('hours').value : formattedTime.hours }}
         </span>
         <button 
-          :class="['label', { converted: convertedUnits.has('hours') }]" 
+          :class="['label', { active: convertedUnits.has('hours') }]" 
           @click="toggleUnit('hours')"
         >
           {{ convertedUnits.has('hours') ? getDisplayValue('hours').value + '時' : '時' }}
@@ -175,7 +169,7 @@ function setLifeExpectancy(age: number) {
           {{ convertedUnits.has('minutes') ? getDisplayValue('minutes').value : formattedTime.minutes }}
         </span>
         <button 
-          :class="['label', { converted: convertedUnits.has('minutes') }]" 
+          :class="['label', { active: convertedUnits.has('minutes') }]" 
           @click="toggleUnit('minutes')"
         >
           {{ convertedUnits.has('minutes') ? getDisplayValue('minutes').value + '分' : '分' }}
@@ -189,7 +183,7 @@ function setLifeExpectancy(age: number) {
           {{ convertedUnits.has('seconds') ? getDisplayValue('seconds').value : formattedTime.seconds }}
         </span>
         <button 
-          :class="['label', { converted: convertedUnits.has('seconds') }]" 
+          :class="['label', { active: convertedUnits.has('seconds') }]" 
           @click="toggleUnit('seconds')"
         >
           {{ convertedUnits.has('seconds') ? getDisplayValue('seconds').value + '秒' : '秒' }}
@@ -244,6 +238,7 @@ function setLifeExpectancy(age: number) {
   display: flex;
   flex-direction: column;
   align-items: center;
+  min-width: 3ch;
 }
 
 .number {
@@ -253,7 +248,6 @@ function setLifeExpectancy(age: number) {
   color: var(--neon-primary);
   text-shadow: 0 0 20px var(--neon-primary), 0 0 40px var(--neon-primary);
   line-height: 1;
-  min-width: 2ch;
 }
 
 .label {
@@ -266,7 +260,7 @@ function setLifeExpectancy(age: number) {
   padding: 0.25rem 0.5rem;
   border-radius: 4px;
   transition: all var(--transition-fast);
-  white-space: nowrap;
+  min-width: 2ch;
 }
 
 .label:hover {
@@ -274,7 +268,7 @@ function setLifeExpectancy(age: number) {
   color: var(--neon-primary);
 }
 
-.label.converted {
+.label.active {
   color: var(--neon-primary);
   font-weight: 600;
 }
