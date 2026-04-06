@@ -76,7 +76,7 @@ function getUnitLabel(unit: string): string {
   return labels[unit] || ''
 }
 
-function getTooltip(unit: string): string {
+function getUnitTooltip(unit: string): string {
   if (!totalValues.value) return ''
   const n = totalValues.value
   const tooltips: Record<string, string> = {
@@ -90,12 +90,12 @@ function getTooltip(unit: string): string {
   return tooltips[unit] || ''
 }
 
-function toggleUnit(unit: string) {
-  if (convertedUnit.value === unit) {
-    convertedUnit.value = null
-  } else {
-    convertedUnit.value = unit
-  }
+function selectUnit(unit: string) {
+  convertedUnit.value = unit
+}
+
+function goBack() {
+  convertedUnit.value = null
 }
 
 function setLifeExpectancy(age: number) {
@@ -118,89 +118,91 @@ function setLifeExpectancy(age: number) {
     </div>
     
     <div v-if="formattedTime" class="countdown-display">
-      <div class="time-block">
-        <span class="number">
-          {{ convertedUnit === 'years' ? getDisplayValue('years') : formattedTime.years }}
-        </span>
-        <button 
-          :class="['label', { active: convertedUnit === 'years' }]" 
-          @click="toggleUnit('years')"
-          :title="getTooltip('years')"
-        >
-          {{ getUnitLabel('years') }}
+      <!-- 正常顯示 -->
+      <template v-if="!convertedUnit">
+        <div class="time-block">
+          <span class="number">{{ formattedTime.years }}</span>
+          <button 
+            class="label" 
+            @click="selectUnit('years')"
+            :title="getUnitTooltip('years')"
+          >
+            年
+          </button>
+        </div>
+        
+        <div class="time-block">
+          <span class="number">{{ formattedTime.months }}</span>
+          <button 
+            class="label" 
+            @click="selectUnit('months')"
+            :title="getUnitTooltip('months')"
+          >
+            月
+          </button>
+        </div>
+        
+        <div class="time-block">
+          <span class="number">{{ formattedTime.days }}</span>
+          <button 
+            class="label" 
+            @click="selectUnit('days')"
+            :title="getUnitTooltip('days')"
+          >
+            天
+          </button>
+        </div>
+        
+        <span class="separator">:</span>
+        
+        <div class="time-block">
+          <span class="number">{{ formattedTime.hours }}</span>
+          <button 
+            class="label" 
+            @click="selectUnit('hours')"
+            :title="getUnitTooltip('hours')"
+          >
+            時
+          </button>
+        </div>
+        
+        <span class="separator">:</span>
+        
+        <div class="time-block">
+          <span class="number">{{ formattedTime.minutes }}</span>
+          <button 
+            class="label" 
+            @click="selectUnit('minutes')"
+            :title="getUnitTooltip('minutes')"
+          >
+            分
+          </button>
+        </div>
+        
+        <span class="separator">:</span>
+        
+        <div class="time-block">
+          <span class="number">{{ formattedTime.seconds }}</span>
+          <button 
+            class="label" 
+            @click="selectUnit('seconds')"
+            :title="getUnitTooltip('seconds')"
+          >
+            秒
+          </button>
+        </div>
+      </template>
+      
+      <!-- 換算顯示 -->
+      <template v-else>
+        <div class="focused-display">
+          <span class="focused-number">{{ getDisplayValue(convertedUnit!) }}</span>
+          <span class="focused-label">{{ getUnitLabel(convertedUnit!) }}</span>
+        </div>
+        <button class="back-btn" @click="goBack">
+          ← 返回
         </button>
-      </div>
-      
-      <div class="time-block">
-        <span class="number">
-          {{ convertedUnit === 'months' ? getDisplayValue('months') : formattedTime.months }}
-        </span>
-        <button 
-          :class="['label', { active: convertedUnit === 'months' }]" 
-          @click="toggleUnit('months')"
-          :title="getTooltip('months')"
-        >
-          {{ getUnitLabel('months') }}
-        </button>
-      </div>
-      
-      <div class="time-block">
-        <span class="number">
-          {{ convertedUnit === 'days' ? getDisplayValue('days') : formattedTime.days }}
-        </span>
-        <button 
-          :class="['label', { active: convertedUnit === 'days' }]" 
-          @click="toggleUnit('days')"
-          :title="getTooltip('days')"
-        >
-          {{ getUnitLabel('days') }}
-        </button>
-      </div>
-      
-      <span class="separator">:</span>
-      
-      <div class="time-block">
-        <span class="number">
-          {{ convertedUnit === 'hours' ? getDisplayValue('hours') : formattedTime.hours }}
-        </span>
-        <button 
-          :class="['label', { active: convertedUnit === 'hours' }]" 
-          @click="toggleUnit('hours')"
-          :title="getTooltip('hours')"
-        >
-          {{ getUnitLabel('hours') }}
-        </button>
-      </div>
-      
-      <span class="separator">:</span>
-      
-      <div class="time-block">
-        <span class="number">
-          {{ convertedUnit === 'minutes' ? getDisplayValue('minutes') : formattedTime.minutes }}
-        </span>
-        <button 
-          :class="['label', { active: convertedUnit === 'minutes' }]" 
-          @click="toggleUnit('minutes')"
-          :title="getTooltip('minutes')"
-        >
-          {{ getUnitLabel('minutes') }}
-        </button>
-      </div>
-      
-      <span class="separator">:</span>
-      
-      <div class="time-block">
-        <span class="number">
-          {{ convertedUnit === 'seconds' ? getDisplayValue('seconds') : formattedTime.seconds }}
-        </span>
-        <button 
-          :class="['label', { active: convertedUnit === 'seconds' }]" 
-          @click="toggleUnit('seconds')"
-          :title="getTooltip('seconds')"
-        >
-          {{ getUnitLabel('seconds') }}
-        </button>
-      </div>
+      </template>
     </div>
     
     <div v-else class="no-date">
@@ -278,16 +280,51 @@ function setLifeExpectancy(age: number) {
   color: var(--neon-primary);
 }
 
-.label.active {
-  color: var(--neon-primary);
-  font-weight: 600;
-}
-
 .separator {
   font-family: var(--font-mono);
   font-size: 3rem;
   color: var(--text-secondary);
   margin: 0 0.25rem;
+}
+
+.focused-display {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem 0;
+}
+
+.focused-number {
+  font-family: var(--font-mono);
+  font-size: 6rem;
+  font-weight: 700;
+  color: var(--neon-primary);
+  text-shadow: 0 0 30px var(--neon-primary), 0 0 60px var(--neon-primary);
+  line-height: 1;
+}
+
+.focused-label {
+  font-size: 2.5rem;
+  color: var(--neon-primary);
+  margin-top: 0.5rem;
+}
+
+.back-btn {
+  background: transparent;
+  border: 1px solid var(--text-secondary);
+  color: var(--text-secondary);
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  margin-top: 1.5rem;
+  font-size: 1rem;
+}
+
+.back-btn:hover {
+  border-color: var(--neon-primary);
+  color: var(--neon-primary);
 }
 
 .no-date {
