@@ -113,12 +113,6 @@ function setLifeExpectancy(age: number) {
   store.saveToStorage()
 }
 
-function setDisplayMode(mode: 'all' | 'date' | 'time') {
-  store.displayMode = mode
-  store.saveToStorage()
-  unitMode.value = 'normal'
-}
-
 function setUnitMode(mode: UnitMode) {
   if (unitMode.value === mode) {
     unitMode.value = 'normal'
@@ -143,41 +137,33 @@ function setUnitMode(mode: UnitMode) {
     
     <div v-if="formattedTime" class="countdown-display">
       <template v-if="unitMode === 'normal'">
-        <template v-if="store.displayMode === 'all' || store.displayMode === 'date'">
-          <div class="time-block years">
-            <span class="number">{{ formattedTime.years }}</span>
-            <button class="label" @click="setUnitMode('years')">年</button>
-          </div>
-          <div class="time-block months">
-            <span class="number">{{ formattedTime.months }}</span>
-            <button class="label" @click="setUnitMode('months')">月</button>
-          </div>
-          <div class="time-block days">
-            <span class="number">{{ formattedTime.days }}</span>
-            <button class="label" @click="setUnitMode('days')">天</button>
-          </div>
-        </template>
-        
-        <template v-if="store.displayMode === 'all'">
-          <span class="separator">:</span>
-        </template>
-        
-        <template v-if="store.displayMode === 'all' || store.displayMode === 'time'">
-          <div class="time-block hours">
-            <span class="number">{{ formattedTime.hours }}</span>
-            <button class="label" @click="setUnitMode('hours')">時</button>
-          </div>
-          <span class="separator">:</span>
-          <div class="time-block minutes">
-            <span class="number">{{ formattedTime.minutes }}</span>
-            <button class="label" @click="setUnitMode('minutes')">分</button>
-          </div>
-          <span class="separator">:</span>
-          <div class="time-block seconds">
-            <span class="number">{{ formattedTime.seconds }}</span>
-            <button class="label" @click="setUnitMode('seconds')">秒</button>
-          </div>
-        </template>
+        <div class="time-block years">
+          <span class="number">{{ formattedTime.years }}</span>
+          <button class="label" @click="setUnitMode('years')">年</button>
+        </div>
+        <div class="time-block months">
+          <span class="number">{{ formattedTime.months }}</span>
+          <button class="label" @click="setUnitMode('months')">月</button>
+        </div>
+        <div class="time-block days">
+          <span class="number">{{ formattedTime.days }}</span>
+          <button class="label" @click="setUnitMode('days')">天</button>
+        </div>
+        <span class="separator">:</span>
+        <div class="time-block hours">
+          <span class="number">{{ formattedTime.hours }}</span>
+          <button class="label" @click="setUnitMode('hours')">時</button>
+        </div>
+        <span class="separator">:</span>
+        <div class="time-block minutes">
+          <span class="number">{{ formattedTime.minutes }}</span>
+          <button class="label" @click="setUnitMode('minutes')">分</button>
+        </div>
+        <span class="separator">:</span>
+        <div class="time-block seconds">
+          <span class="number">{{ formattedTime.seconds }}</span>
+          <button class="label" @click="setUnitMode('seconds')">秒</button>
+        </div>
       </template>
       
       <template v-else>
@@ -192,21 +178,6 @@ function setUnitMode(mode: UnitMode) {
     
     <div v-else class="no-date">
       請先設定生日
-    </div>
-    
-    <div class="mode-selector">
-      <button
-        :class="['mode-btn', { active: store.displayMode === 'all' }]"
-        @click="setDisplayMode('all')"
-      >全部</button>
-      <button
-        :class="['mode-btn', { active: store.displayMode === 'date' }]"
-        @click="setDisplayMode('date')"
-      >僅日期</button>
-      <button
-        :class="['mode-btn', { active: store.displayMode === 'time' }]"
-        @click="setDisplayMode('time')"
-      >僅時間</button>
     </div>
   </div>
 </template>
@@ -329,27 +300,6 @@ function setUnitMode(mode: UnitMode) {
 }
 
 .back-btn:hover {
-  border-color: var(--neon-primary);
-  color: var(--neon-primary);
-}
-
-.mode-selector {
-  display: flex;
-  justify-content: center;
-  gap: 0.5rem;
-}
-
-.mode-btn {
-  background: transparent;
-  border: 1px solid var(--text-secondary);
-  color: var(--text-secondary);
-  padding: 0.5rem 1rem;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all var(--transition-fast);
-}
-
-.mode-btn.active {
   border-color: var(--neon-primary);
   color: var(--neon-primary);
 }
