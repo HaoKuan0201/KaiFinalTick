@@ -1,15 +1,23 @@
 {
-  "name": "temp-vue-app",
+  "name": "memento-tick",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "deploy": "npm run build && gh-pages -d dist"
   },
   "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.5",
+    "gh-pages": "^6.3.0",
     "typescript": "~6.0.2",
-    "vite": "^8.0.4"
+    "vite": "^8.0.4",
+    "vue-tsc": "^3.2.6"
+  },
+  "dependencies": {
+    "pinia": "^3.0.4",
+    "vue": "^3.5.32"
   }
 }
