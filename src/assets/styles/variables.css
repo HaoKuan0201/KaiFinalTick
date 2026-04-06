@@ -1,0 +1,23 @@
+:root {
+  /* 背景 */
+  --bg-primary: #0a0a0f;
+  --bg-secondary: #12121a;
+  --bg-card: #1a1a24;
+  
+  /* 文字 */
+  --text-primary: #ffffff;
+  --text-secondary: #6b7280;
+  
+  /* 霓虹色彩 */
+  --neon-primary: #00f5d4;
+  --neon-warning: #ff006e;
+  --neon-purple: #7c3aed;
+  
+  /* 字體 */
+  --font-mono: 'JetBrains Mono', 'Roboto Mono', monospace;
+  --font-sans: 'Inter', -apple-system, sans-serif;
+  
+  /* 動畫 */
+  --transition-fast: 150ms ease;
+  --transition-normal: 300ms ease;
+}
