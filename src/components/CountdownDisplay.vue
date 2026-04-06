@@ -8,8 +8,7 @@ const { remaining, targetDate } = useCountdown()
 
 const ages = [60, 65, 70, 75, 80]
 
-type UnitMode = 'normal' | 'years' | 'months' | 'days' | 'hours' | 'minutes' | 'seconds'
-const unitMode = ref<UnitMode>('normal')
+const convertedUnits = ref<Set<string>>(new Set())
 
 const formattedTime = computed(() => {
   if (!remaining.value) return null
@@ -29,7 +28,7 @@ const formattedTime = computed(() => {
 
 const totalValues = computed(() => {
   if (!remaining.value || !targetDate.value) return null
-  const { years, months, days, hours, minutes, seconds } = remaining.value
+  const { years, months, days } = remaining.value
   
   const now = new Date()
   const diffMs = targetDate.value.getTime() - now.getTime()
@@ -44,81 +43,64 @@ const totalValues = computed(() => {
   }
 })
 
-const displayValue = computed(() => {
-  if (!formattedTime.value) return null
+const formatNum = (n: number, decimals: number = 0) => {
+  return n.toLocaleString('zh-TW', { 
+    minimumFractionDigits: decimals, 
+    maximumFractionDigits: decimals 
+  })
+}
+
+function getDisplayValue(unit: string): { value: string; label: string } {
+  if (!totalValues.value) return { value: '', label: '' }
   
-  if (unitMode.value === 'normal') {
-    return formattedTime.value
-  }
-  
-  if (!totalValues.value) return null
-  
-  const formatNum = (n: number, decimals: number = 2) => {
-    return n.toLocaleString('zh-TW', { 
-      minimumFractionDigits: decimals, 
-      maximumFractionDigits: decimals 
-    })
-  }
-  
-  switch (unitMode.value) {
+  switch (unit) {
     case 'years':
       return { 
-        years: formatNum(totalValues.value.totalYears, 4),
-        months: '', days: '', hours: '', minutes: '', seconds: '',
-        unit: '年',
-        full: `等於 ${formatNum(totalValues.value.totalYears, 4)} 年`
+        value: formatNum(totalValues.value.totalYears, 4), 
+        label: '年' 
       }
     case 'months':
       return { 
-        years: formatNum(totalValues.value.totalMonths, 2),
-        months: '', days: '', hours: '', minutes: '', seconds: '',
-        unit: '月',
-        full: `等於 ${formatNum(totalValues.value.totalMonths, 2)} 月`
+        value: formatNum(totalValues.value.totalMonths, 2), 
+        label: '月' 
       }
     case 'days':
       return { 
-        years: formatNum(totalValues.value.totalDays),
-        months: '', days: '', hours: '', minutes: '', seconds: '',
-        unit: '天',
-        full: `等於 ${formatNum(totalValues.value.totalDays)} 天`
+        value: formatNum(totalValues.value.totalDays), 
+        label: '天' 
       }
     case 'hours':
       return { 
-        years: formatNum(totalValues.value.totalHours),
-        months: '', days: '', hours: '', minutes: '', seconds: '',
-        unit: '時',
-        full: `等於 ${formatNum(totalValues.value.totalHours)} 小時`
+        value: formatNum(totalValues.value.totalHours), 
+        label: '時' 
       }
     case 'minutes':
       return { 
-        years: formatNum(totalValues.value.totalMinutes),
-        months: '', days: '', hours: '', minutes: '', seconds: '',
-        unit: '分',
-        full: `等於 ${formatNum(totalValues.value.totalMinutes)} 分鐘`
+        value: formatNum(totalValues.value.totalMinutes), 
+        label: '分' 
       }
     case 'seconds':
       return { 
-        years: formatNum(totalValues.value.totalSeconds),
-        months: '', days: '', hours: '', minutes: '', seconds: '',
-        unit: '秒',
-        full: `等於 ${formatNum(totalValues.value.totalSeconds)} 秒`
+        value: formatNum(totalValues.value.totalSeconds), 
+        label: '秒' 
       }
     default:
-      return null
+      return { value: '', label: '' }
   }
-})
+}
+
+function toggleUnit(unit: string) {
+  if (convertedUnits.value.has(unit)) {
+    convertedUnits.value.delete(unit)
+  } else {
+    convertedUnits.value.add(unit)
+  }
+  convertedUnits.value = new Set(convertedUnits.value)
+}
 
 function setLifeExpectancy(age: number) {
   store.lifeExpectancy = age
   store.saveToStorage()
-}
-
-function setUnitMode(mode: UnitMode) {
-  if (unitMode.value === mode) {
-    unitMode.value = 'normal'
-  } else {
-    unitMode.value = mode
-  }
 }
 </script>
 
@@ -136,44 +118,83 @@ function setUnitMode(mode: UnitMode) {
     </div>
     
     <div v-if="formattedTime" class="countdown-display">
-      <template v-if="unitMode === 'normal'">
-        <div class="time-block years">
-          <span class="number">{{ formattedTime.years }}</span>
-          <button class="label" @click="setUnitMode('years')">年</button>
-        </div>
-        <div class="time-block months">
-          <span class="number">{{ formattedTime.months }}</span>
-          <button class="label" @click="setUnitMode('months')">月</button>
-        </div>
-        <div class="time-block days">
-          <span class="number">{{ formattedTime.days }}</span>
-          <button class="label" @click="setUnitMode('days')">天</button>
-        </div>
-        <span class="separator">:</span>
-        <div class="time-block hours">
-          <span class="number">{{ formattedTime.hours }}</span>
-          <button class="label" @click="setUnitMode('hours')">時</button>
-        </div>
-        <span class="separator">:</span>
-        <div class="time-block minutes">
-          <span class="number">{{ formattedTime.minutes }}</span>
-          <button class="label" @click="setUnitMode('minutes')">分</button>
-        </div>
-        <span class="separator">:</span>
-        <div class="time-block seconds">
-          <span class="number">{{ formattedTime.seconds }}</span>
-          <button class="label" @click="setUnitMode('seconds')">秒</button>
-        </div>
-      </template>
+      <div class="time-block years">
+        <span class="number">
+          {{ convertedUnits.has('years') ? getDisplayValue('years').value : formattedTime.years }}
+        </span>
+        <button 
+          :class="['label', { converted: convertedUnits.has('years') }]" 
+          @click="toggleUnit('years')"
+        >
+          {{ convertedUnits.has('years') ? getDisplayValue('years').value + '年' : '年' }}
+        </button>
+      </div>
       
-      <template v-else>
-        <div class="unit-display">
-          <span class="unit-number">{{ displayValue?.years }}</span>
-          <span class="unit-label">{{ displayValue?.unit }}</span>
-        </div>
-        <p class="unit-conversion">{{ displayValue?.full }}</p>
-        <button class="back-btn" @click="unitMode = 'normal'">← 返回</button>
-      </template>
+      <div class="time-block months">
+        <span class="number">
+          {{ convertedUnits.has('months') ? getDisplayValue('months').value : formattedTime.months }}
+        </span>
+        <button 
+          :class="['label', { converted: convertedUnits.has('months') }]" 
+          @click="toggleUnit('months')"
+        >
+          {{ convertedUnits.has('months') ? getDisplayValue('months').value + '月' : '月' }}
+        </button>
+      </div>
+      
+      <div class="time-block days">
+        <span class="number">
+          {{ convertedUnits.has('days') ? getDisplayValue('days').value : formattedTime.days }}
+        </span>
+        <button 
+          :class="['label', { converted: convertedUnits.has('days') }]" 
+          @click="toggleUnit('days')"
+        >
+          {{ convertedUnits.has('days') ? getDisplayValue('days').value + '天' : '天' }}
+        </button>
+      </div>
+      
+      <span class="separator">:</span>
+      
+      <div class="time-block hours">
+        <span class="number">
+          {{ convertedUnits.has('hours') ? getDisplayValue('hours').value : formattedTime.hours }}
+        </span>
+        <button 
+          :class="['label', { converted: convertedUnits.has('hours') }]" 
+          @click="toggleUnit('hours')"
+        >
+          {{ convertedUnits.has('hours') ? getDisplayValue('hours').value + '時' : '時' }}
+        </button>
+      </div>
+      
+      <span class="separator">:</span>
+      
+      <div class="time-block minutes">
+        <span class="number">
+          {{ convertedUnits.has('minutes') ? getDisplayValue('minutes').value : formattedTime.minutes }}
+        </span>
+        <button 
+          :class="['label', { converted: convertedUnits.has('minutes') }]" 
+          @click="toggleUnit('minutes')"
+        >
+          {{ convertedUnits.has('minutes') ? getDisplayValue('minutes').value + '分' : '分' }}
+        </button>
+      </div>
+      
+      <span class="separator">:</span>
+      
+      <div class="time-block seconds">
+        <span class="number">
+          {{ convertedUnits.has('seconds') ? getDisplayValue('seconds').value : formattedTime.seconds }}
+        </span>
+        <button 
+          :class="['label', { converted: convertedUnits.has('seconds') }]" 
+          @click="toggleUnit('seconds')"
+        >
+          {{ convertedUnits.has('seconds') ? getDisplayValue('seconds').value + '秒' : '秒' }}
+        </button>
+      </div>
     </div>
     
     <div v-else class="no-date">
@@ -217,7 +238,6 @@ function setUnitMode(mode: UnitMode) {
   align-items: center;
   gap: 0.5rem;
   flex-wrap: wrap;
-  margin-bottom: 2rem;
 }
 
 .time-block {
@@ -233,6 +253,7 @@ function setUnitMode(mode: UnitMode) {
   color: var(--neon-primary);
   text-shadow: 0 0 20px var(--neon-primary), 0 0 40px var(--neon-primary);
   line-height: 1;
+  min-width: 2ch;
 }
 
 .label {
@@ -245,6 +266,7 @@ function setUnitMode(mode: UnitMode) {
   padding: 0.25rem 0.5rem;
   border-radius: 4px;
   transition: all var(--transition-fast);
+  white-space: nowrap;
 }
 
 .label:hover {
@@ -252,56 +274,16 @@ function setUnitMode(mode: UnitMode) {
   color: var(--neon-primary);
 }
 
+.label.converted {
+  color: var(--neon-primary);
+  font-weight: 600;
+}
+
 .separator {
   font-family: var(--font-mono);
   font-size: 3rem;
   color: var(--text-secondary);
   margin: 0 0.25rem;
-}
-
-.unit-display {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  padding: 2rem 0;
-}
-
-.unit-number {
-  font-family: var(--font-mono);
-  font-size: 5rem;
-  font-weight: 700;
-  color: var(--neon-primary);
-  text-shadow: 0 0 30px var(--neon-primary), 0 0 60px var(--neon-primary);
-  line-height: 1;
-}
-
-.unit-label {
-  font-size: 2rem;
-  color: var(--neon-primary);
-  margin-top: 0.5rem;
-}
-
-.unit-conversion {
-  font-size: 1rem;
-  color: var(--text-secondary);
-  margin: 1rem 0;
-}
-
-.back-btn {
-  background: transparent;
-  border: 1px solid var(--text-secondary);
-  color: var(--text-secondary);
-  padding: 0.5rem 1rem;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all var(--transition-fast);
-  margin-top: 1rem;
-}
-
-.back-btn:hover {
-  border-color: var(--neon-primary);
-  color: var(--neon-primary);
 }
 
 .no-date {
